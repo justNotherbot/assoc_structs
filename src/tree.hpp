@@ -113,6 +113,28 @@ public:
     insert(il.begin(), il.end());
   }
 
+  template<typename Alloc>
+  Tree(const compare_type& comparator, Alloc&& allocator) {
+    tree_.comparator = comparator;
+    tree_.allocator = allocator_type(std::forward<Alloc>(allocator));
+  }
+
+  template<typename InIter, typename Sentinel, typename Alloc>
+  Tree(InIter lt, Sentinel&& rt, 
+    const compare_type& comparator, Alloc&& allocator) {
+    tree_.comparator = comparator;
+    tree_.allocator = allocator_type(std::forward<Alloc>(allocator));
+    insert(lt, rt);
+  }
+
+  template<typename Alloc>
+  Tree(const std::initializer_list<value_type>& il, 
+    const compare_type& comparator, Alloc&& allocator) {
+    tree_.comparator = comparator;
+    tree_.allocator = allocator_type(std::forward<Alloc>(allocator));
+    insert(il.begin(), il.end());
+  }
+
   Tree(const Tree& other) {
     if(std::addressof(other) == this) {
       return;

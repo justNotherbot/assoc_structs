@@ -26,7 +26,14 @@ class TestAllocator final {
 
   TestAllocator(const TestAllocator& other) = default;
 
+  template<typename U>
+  TestAllocator(const TestAllocator<U>& other) : diff_{other.GetDiff()} {}
+
   TestAllocator& operator=(const TestAllocator& other) = default;
+
+  std::size_t GetDiff() const noexcept {
+    return diff_;
+  }
 
   T* allocate(std::size_t cnt) {
     T* out = static_cast<T*>(std::malloc(cnt * sizeof(T)));

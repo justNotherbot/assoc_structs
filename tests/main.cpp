@@ -12,6 +12,7 @@
 #include "set_specific.hpp"
 #include "test_allocator.hpp"
 #include "tree_checker.hpp"
+#include "work_with_stateful_allocator.hpp"
 
 struct NoDefaultConstructible {
   int val;
@@ -115,5 +116,7 @@ int main() {
   std::cout << "Avl tests passed\n";
   my_stl_tests::SetSpecificTests set_tests;
   set_tests.VerifyAllCases();
+  my_stl_tests::StatefulAllocatorTests stateful_tests;
+  stateful_tests.VerifyAllCases();
   return 0;
 }

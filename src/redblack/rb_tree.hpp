@@ -11,10 +11,6 @@
 namespace trees {
 namespace redblack {
 
-namespace requirements {
-
-} // namespace requirements
-
 template <typename Value>
 struct rb_node_t {
   using value_type = Value;
