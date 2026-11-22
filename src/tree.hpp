@@ -270,19 +270,19 @@ public:
   }
 
   iterator upper_bound(const key_type& key) noexcept {
-    return FindBound(tree_, key, false);
+    return iterator{FindBound(tree_, key, false)};
   }
 
   const_iterator upper_bound(const key_type& key) const noexcept {
-    return FindBound(tree_, key, false);
+    return const_iterator{FindBound(tree_, key, false)};
   }
 
   iterator lower_bound(const key_type& key) noexcept {
-    return FindBound(tree_, key, true);
+    return iterator{FindBound(tree_, key, true)};
   }
 
   const_iterator lower_bound(const key_type& key) const noexcept {
-    return FindBound(tree_, key, true);
+    return const_iterator{FindBound(tree_, key, true)};
   }
 
   std::pair<iterator, iterator> equal_range(const key_type& key) noexcept {
