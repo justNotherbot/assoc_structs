@@ -6,13 +6,13 @@
 #include <avl/avl.hpp>
 #include <redblack/rb_tree.hpp>
 
-#include "avl/checker.hpp"
-#include "container_tests.hpp"
-#include "redblack/checker.hpp"
-#include "set_specific.hpp"
-#include "test_allocator.hpp"
-#include "tree_checker.hpp"
-#include "work_with_stateful_allocator.hpp"
+#include <container_tests.hpp>
+#include <set_specific.hpp>
+#include <test_allocator.hpp>
+#include <tree_checker.hpp>
+#include <verificators/avl/checker.hpp>
+#include <verificators/redblack/checker.hpp>
+#include <work_with_stateful_allocator.hpp>
 
 struct NoDefaultConstructible {
   int val;
