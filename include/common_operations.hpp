@@ -74,18 +74,17 @@ Node* FindNextNode(Node* node, bool find_prev=false) {
   return node;
 }
 
-template <requirements::TreeType Tree, typename ... Args>
-auto Insert(tree_wrapper_t<Tree>& tr, 
+template <requirements::TreeType Tree, typename AllocatorUse, typename ... Args>
+auto InsertFrom(tree_wrapper_t<Tree>& tr, AllocatorUse& alloc,
   Args&&... args) {
   using key_type = typename Tree::key_type;
   using value_type = typename Tree::value_type;
   using compare_type = typename Tree::compare_type;
   using project_type = typename Tree::projection_type;
   using allocator_type = typename Tree::allocator_type;
-  using actual_allocator_type = typename Tree::actual_allocator_type;
   auto res = tree_impl::Insert<key_type, value_type, compare_type, project_type,
-    allocator_type, actual_allocator_type, Args...>(
-      tr, tr.allocator, std::forward<Args>(args)...);
+    allocator_type, AllocatorUse, Args...>(
+      tr, alloc, std::forward<Args>(args)...);
   if(res.second) {
     if(tr.begin == nullptr) {
       tr.begin = res.first;
@@ -104,14 +103,19 @@ auto Insert(tree_wrapper_t<Tree>& tr,
   return res;
 }
 
-template <requirements::TreeType Tree>
-void Erase(tree_wrapper_t<Tree>& tr, typename Tree::node_type* node) {
+template <requirements::TreeType Tree, typename ... Args>
+auto Insert(tree_wrapper_t<Tree>& tr, Args&&... args) {
+  return InsertFrom(tr, tr.allocator, std::forward<Args>(args)...);
+}
+
+template <requirements::TreeType Tree, typename AllocatorUse>
+void EraseInto(tree_wrapper_t<Tree>& tr, AllocatorUse& alloc, 
+  typename Tree::node_type* node) {
   using key_type = typename Tree::key_type;
   using value_type = typename Tree::value_type;
   using compare_type = typename Tree::compare_type;
   using project_type = typename Tree::projection_type;
   using allocator_type = typename Tree::allocator_type;
-  using actual_allocator_type = typename Tree::actual_allocator_type;
   if(tr.size == 0) {
     return;
   }
@@ -125,8 +129,13 @@ void Erase(tree_wrapper_t<Tree>& tr, typename Tree::node_type* node) {
     tr.rbegin = FindNextNode(tr.rbegin, true);
   }
   tree_impl::Erase<key_type, value_type, compare_type, project_type,
-    allocator_type, actual_allocator_type>(
-    tr, node, tr.allocator);
+    allocator_type, AllocatorUse>(
+    tr, node, alloc);
   --tr.size;
+}
+
+template <requirements::TreeType Tree>
+void Erase(tree_wrapper_t<Tree>& tr, typename Tree::node_type* node) {
+  EraseInto(tr, tr.allocator, node);
 }
 } // namespace trees

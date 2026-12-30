@@ -30,7 +30,7 @@ private:
 
   static void GetRange(
     const test_node_type* node, const test_projector_type& projector,
-    key_pair_type& out) noexcept {
+    key_pair_type& out) {
     MY_ASSERT_NE(node, nullptr);
     key_pair_type res{
       projector(node->value), 
@@ -52,7 +52,7 @@ private:
 
   static void CheckParents(
     const test_node_type* node, 
-    const test_node_type* root) noexcept {
+    const test_node_type* root) {
     if(node == nullptr) {
       return;
     }

@@ -25,7 +25,7 @@ public:
   using test_type = Tree;
   using test_node_type = typename test_type::node_type;
 private:
-  static void GetBlackHeight(const test_node_type* node, std::size_t& out) noexcept {
+  static void GetBlackHeight(const test_node_type* node, std::size_t& out) {
     MY_ASSERT_NE(node, nullptr);
     std::size_t cnt_l = 0;
     std::size_t cnt_r = 0;

@@ -240,7 +240,7 @@ std::pair<
     trees::node_type_t<trees::redblack::rb_tree_t<Key, Value, Compare, Project,
       Allocate>>;
   node_type* closest = nullptr;
-  void* new_memory = tr.allocator.allocate(1);
+  void* new_memory = allocator.allocate(1);
   node_type* new_node = new (new_memory) node_type{std::forward<ConstructArgs>(args)...};
   if (tr.root != nullptr) {
     closest = GetClosestNode(tr.root, tr.projector(new_node->value), 

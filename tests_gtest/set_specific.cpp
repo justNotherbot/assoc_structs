@@ -27,3 +27,10 @@ TEST(SetSpecific, EqualRange) {
   EXPECT_EQ(*lt, 3);
   EXPECT_EQ(*rt, 4);
 }
+
+TEST(SetSpecific, ExtractTests) {
+  my_stl::Set<int> my_set{1, 2, 3, 4};
+  my_set.extract(3);
+  my_set.extract(3);
+  EXPECT_EQ(my_set.size(), 3);
+}

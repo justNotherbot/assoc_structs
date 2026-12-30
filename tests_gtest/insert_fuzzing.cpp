@@ -35,13 +35,9 @@ public:
 
   value_generator_type value_generator;
 
-  void Verify(const test_type& tree) const noexcept {
-    try {
-      bst_verificator_(tree);
-      verificator_(tree);
-    } catch(const ::my_stl_tests::TestException& e) {
-      
-    }
+  void Verify(const test_type& tree) const {
+    bst_verificator_(tree);
+    verificator_(tree);
   }
 private:
   verificator_type verificator_;
@@ -85,7 +81,7 @@ TYPED_TEST(FuzzingFixture, ManyInserts) {
         MY_ASSERT_NE(tr.begin, nullptr);
         MY_ASSERT_EQ(tr.projector(tr.begin->value), *inserted_keys.begin());
         MY_ASSERT_EQ(inserted_keys.size(), tr.size);
-        //this->Verify(tr);
+        this->Verify(tr);
       }
       trees::Destroy(tr);
     }

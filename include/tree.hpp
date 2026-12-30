@@ -9,6 +9,7 @@
 
 #include "common_operations.hpp"
 #include "reverse_iterator.hpp"
+#include "single_node_allocator.hpp"
 #include "tree_common.hpp"
 #include "tree_wrapper.hpp"
 
@@ -16,10 +17,18 @@ namespace trees {
 
 template<requirements::TreeType ImplType>
 class Tree final {
+  using internal_node_type = typename ImplType::node_type;
 public:
+  class NodeObject {
+    internal_node_type* node_ptr_;
+    friend class Tree<ImplType>;
+  public:
+    NodeObject(internal_node_type* node) : node_ptr_{node} {}
+  };
+
   using key_type = typename ImplType::key_type;
   using value_type = typename ImplType::value_type;
-  using node_type = typename ImplType::node_type;
+  using node_type = NodeObject;
   using compare_type = typename ImplType::compare_type;
   using allocator_type = typename ImplType::actual_allocator_type;
 private:
@@ -78,8 +87,8 @@ public:
     }
   };
 
-  using iterator = Iterator<node_type, value_type>;
-  using const_iterator = Iterator<const node_type, const value_type>;
+  using iterator = Iterator<internal_node_type, value_type>;
+  using const_iterator = Iterator<const internal_node_type, const value_type>;
   using reverse_iterator = my_stl::ReverseIterator<iterator>;
   using const_reverse_iterator = my_stl::ReverseIterator<const_iterator>;
   using size_type = std::size_t;
@@ -95,7 +104,7 @@ public:
   size_type max_size() const noexcept {
     return 
       std::allocator_traits<allocator_type>::max_size(tree_.allocator) / 
-        sizeof(node_type);
+        sizeof(internal_node_type);
   }
 
   Tree() = default;
@@ -243,6 +252,11 @@ public:
     return emplace(std::forward<InValue>(value));
   }
 
+  std::pair<iterator, bool> insert(node_type node) {
+    trees::SingleNodeAllocator<internal_node_type> tmp_alloc{node.node_ptr_};
+    auto [node_ptr, is_inserted] = InsertFrom(tree_, tmp_alloc, 1);
+  }
+
   template<typename InIterator, typename Sentinel>
   void insert(InIterator i, Sentinel j) {
     while (i != j) {
@@ -252,7 +266,7 @@ public:
   }
 
   void erase(const key_type& key) noexcept {
-    node_type* node = Find(tree_, key);
+    internal_node_type* node = Find(tree_, key);
     Erase(tree_, node);
   }
 
@@ -260,10 +274,17 @@ public:
     Erase(tree_, it.ptr_);
   }
 
+  node_type extract(const key_type& key) noexcept {
+    internal_node_type* node = Find(tree_, key);
+    trees::SingleNodeAllocator<internal_node_type> tmp_alloc;
+    EraseInto(tree_, tmp_alloc, node);
+    return node_type{tmp_alloc.GetNode()};
+  }
+
   template<typename InIterator, typename Sentinel>
   void erase(InIterator i, Sentinel j) noexcept {
     while (i != j) {
-      node_type* node = Find(tree_, *i);
+      internal_node_type* node = Find(tree_, *i);
       Erase(tree_, node);
       ++i;
     }
